@@ -22,23 +22,22 @@
 // ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 // POSSIBILITY OF SUCH DAMAGE.
 
-import path from 'path';
 import fs from 'fs/promises';
-
+import path from 'path';
+import {splitArguments} from '../../shared/common-utils.js';
+import type {OptRemark} from '../../static/panes/opt-view.interfaces.js';
 import type {CompilationResult, ExecutionOptions} from '../../types/compilation/compilation.interfaces.js';
+import type {ConfiguredOverrides} from '../../types/compilation/compiler-overrides.interfaces.js';
+import {LLVMIrBackendOptions} from '../../types/compilation/ir.interfaces.js';
 import type {PreliminaryCompilerInfo} from '../../types/compiler.interfaces.js';
 import type {ParseFiltersAndOutputOptions} from '../../types/features/filters.interfaces.js';
+import {ResultLine} from '../../types/resultline/resultline.interfaces.js';
+import {unwrap} from '../assert.js';
 import {BaseCompiler} from '../base-compiler.js';
 import {logger} from '../logger.js';
 import {SPIRVAsmParser} from '../parsers/asm-parser-spirv.js';
-import type {OptRemark} from '../../static/panes/opt-view.interfaces.js';
 import type {StackUsageInfo} from '../stack-usage-transformer.js';
 import * as utils from '../utils.js';
-import {splitArguments} from '../../shared/common-utils.js';
-import {unwrap} from '../assert.js';
-import type {ConfiguredOverrides} from '../../types/compilation/compiler-overrides.interfaces.js';
-import {LLVMIrBackendOptions} from '../../types/compilation/ir.interfaces.js';
-import {ResultLine} from '../../types/resultline/resultline.interfaces.js';
 
 export class NSCSPIRVCompiler extends BaseCompiler {
     protected translatorPath: string;
@@ -70,9 +69,9 @@ export class NSCSPIRVCompiler extends BaseCompiler {
         backendOptions = backendOptions || {};
 
         if (this.compiler.options) {
-            const compilerOptions = 
-                splitArguments(this.compiler.options)
-                .filter(option => option !== '-fno-crash-diagnostics');
+            const compilerOptions = splitArguments(this.compiler.options).filter(
+                option => option !== '-fno-crash-diagnostics',
+            );
 
             options = options.concat(compilerOptions);
         }
@@ -89,7 +88,12 @@ export class NSCSPIRVCompiler extends BaseCompiler {
 
         if (filters.binary) {
             libLinks = this.getSharedLibraryLinks(libraries);
-            libPaths = this.getSharedLibraryPathsAsArguments(libraries, undefined, undefined, path.dirname(inputFilename));
+            libPaths = this.getSharedLibraryPathsAsArguments(
+                libraries,
+                undefined,
+                undefined,
+                path.dirname(inputFilename),
+            );
             staticLibLinks = this.getStaticLibraryLinks(libraries);
         }
 
